@@ -1,103 +1,169 @@
-import Image from "next/image";
+// app/page.tsx
+"use client";
 
-export default function Home() {
+import * as React from "react";
+
+type Msg = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  toolResults?: any[] | null;
+};
+
+export default function Page() {
+  const [messages, setMessages] = React.useState<Msg[]>([]);
+  const [input, setInput] = React.useState("");
+  const [isLoading, setIsLoading] = React.useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = input.trim();
+    if (!trimmed || isLoading) return;
+
+    const userMsg: Msg = { id: crypto.randomUUID(), role: "user", content: trimmed };
+    const next = [...messages, userMsg];
+    setMessages(next);
+    setInput("");
+    setIsLoading(true);
+
+    try {
+      const res = await fetch("/api/agent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: next.map(m => ({ role: m.role, content: m.content })) })
+      });
+      if (!res.ok) throw new Error(await res.text());
+
+      const data: { text: string; toolResults?: any[] | null } = await res.json();
+      const assistantMsg: Msg = {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: data.text ?? "",
+        toolResults: data.toolResults ?? null
+      };
+      setMessages(prev => [...prev, assistantMsg]);
+    } catch (err: any) {
+      setMessages(prev => [
+        ...prev,
+        { id: crypto.randomUUID(), role: "assistant", content: `⚠️ ${err?.message || String(err)}` }
+      ]);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <main style={styles.main}>
+      <header style={styles.header}>
+        <h1 style={styles.title}> vercel ai </h1>
+      </header>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      <section style={styles.chatBox}>
+        {messages.map(m => (
+          <div key={m.id} style={m.role === "user" ? styles.userMsg : styles.assistantMsg}>
+            <div style={styles.role}>{m.role.toUpperCase()}</div>
+            <div
+              style={{
+                ...styles.bubble,
+                ...(m.role === "user" ? styles.userBubble : styles.assistantBubble)
+              }}
+            >
+              {m.content}
+            </div>
+            {m.toolResults?.length ? (
+              <pre style={styles.toolResult}>{JSON.stringify(m.toolResults, null, 2)}</pre>
+            ) : null}
+          </div>
+        ))}
+      </section>
+
+      <form onSubmit={handleSubmit} style={styles.form}>
+        <input
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          placeholder="ketik di sini"
+          style={styles.input}
+        />
+        <button type="submit" disabled={isLoading} style={styles.button}>
+          {isLoading ? "…" : "kirim"}
+        </button>
+      </form>
+    </main>
   );
 }
+
+const styles: Record<string, React.CSSProperties> = {
+  // FULL WIDTH DARK
+  main: {
+    minHeight: "100vh",
+    background: "#0B0F14",
+    color: "#E6EAF2",
+    fontFamily: "Inter, system-ui, Segoe UI, Roboto, Arial, sans-serif",
+    padding: "16px"
+  },
+  header: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8
+  },
+  title: { margin: 0, fontSize: 24, fontWeight: 700 },
+  chatBox: {
+    width: "100%",
+    height: "65vh",
+    background: "#0F1520",
+    border: "1px solid #1B2332",
+    borderRadius: 12,
+    padding: 12,
+    overflowY: "auto",
+    boxShadow: "inset 0 0 0 1px rgba(27,35,50,0.25)"
+  },
+  userMsg: { marginBottom: 12, textAlign: "right" },
+  assistantMsg: { marginBottom: 12, textAlign: "left" },
+  role: { fontSize: 10, color: "#90A4BF", letterSpacing: 0.5, marginBottom: 4 },
+  bubble: {
+    display: "inline-block",
+    maxWidth: "100%",
+    padding: "10px 14px",
+    borderRadius: 10,
+    border: "1px solid transparent",
+    whiteSpace: "pre-wrap",
+    textAlign: "left"
+  },
+  userBubble: { background: "#11223A", borderColor: "#1E3457" },
+  assistantBubble: { background: "#0D1A2B", borderColor: "#1B2A45" },
+  toolResult: {
+    marginTop: 6,
+    fontSize: 12,
+    background: "#0B1322",
+    color: "#D8E2FF",
+    padding: 10,
+    borderRadius: 8,
+    border: "1px solid #1C2A44",
+    overflowX: "auto"
+  },
+  form: {
+    width: "100%",
+    display: "grid",
+    gridTemplateColumns: "1fr auto",
+    gap: 8,
+    marginTop: 12
+  },
+  input: {
+    padding: "12px 14px",
+    borderRadius: 12,
+    border: "1px solid #203049",
+    background: "#0B1320",
+    color: "#E6EAF2",
+    outline: "none"
+  },
+  button: {
+    padding: "12px 18px",
+    borderRadius: 12,
+    border: "1px solid #2A3D64",
+    background: "#1E3A8A",
+    color: "#EAF2FF",
+    fontWeight: 600,
+    cursor: "pointer"
+  }
+};

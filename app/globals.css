@@ -1,26 +1,149 @@
-@import "tailwindcss";
+/* --- Reset sederhana --- */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color: #111; background: #fff; }
+button, input { font-family: inherit; font-size: 14px; }
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* --- Layout --- */
+.page {
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  justify-content: center;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+.container {
+  width: 100%;
+  max-width: 720px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* --- Card --- */
+.card {
+  margin: 40px auto 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.card h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+/* --- Form add --- */
+.addForm {
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+.addForm input[type="text"] {
+  flex: 1;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 10px 12px;
+  outline: none;
+}
+.addForm input[type="text"]:focus {
+  border-color: #111;
+}
+.addBtn {
+  border: none;
+  background: #111;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* --- Toolbar --- */
+.toolbar {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.leftCount {
+  font-size: 13px;
+  opacity: .7;
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  background: #f3f4f6;
+  padding: 4px;
+  border-radius: 10px;
+}
+.tabBtn {
+  border: none;
+  background: transparent;
+  padding: 6px 10px;
+  font-size: 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  opacity: .8;
+}
+.tabBtn:hover { opacity: 1; }
+.tabBtn.active {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0,0,0,.06);
+  opacity: 1;
+}
+
+/* --- List --- */
+.list {
+  margin-top: 14px;
+  list-style: none;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.row + .row { margin-top: 8px; }
+
+.title {
+  flex: 1;
+}
+.title.done {
+  text-decoration: line-through;
+  opacity: .5;
+}
+
+/* --- Row actions --- */
+.rowActions {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  font-size: 12px;
+  padding: 6px 10px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn:hover { background: #f9fafb; }
+
+/* --- Footer actions --- */
+.footer {
+  margin-top: 18px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* --- Empty state --- */
+.empty {
+  border: 1px dashed #d1d5db;
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 13px;
+  opacity: .8;
+  text-align: center;
 }
